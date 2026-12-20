@@ -195,3 +195,41 @@ export interface ApiResponse<T> {
   data: T;
   timestamp: string;
 }
+
+export type FitPreference = 'SLIM' | 'REGULAR' | 'OVERSIZED';
+
+export interface AiRecommendedProduct {
+  id: string;
+  name: string;
+  slug: string;
+  category: string;
+  basePrice: number;
+  primaryImage: string | null;
+  availableSizes: string[];
+  availableColors: string[];
+  inStock: boolean;
+}
+
+export interface AiStylistMessage {
+  role: 'user' | 'model';
+  text: string;
+  recommendedProducts?: AiRecommendedProduct[];
+  aiConfigured?: boolean;
+}
+
+export interface AiStylistChatResponse {
+  reply: string;
+  recommendedProducts: AiRecommendedProduct[];
+  aiConfigured: boolean;
+  model: string | null;
+}
+
+export interface AiSizeRecommendationResponse {
+  recommendedSize: string;
+  alternativeSize: string | null;
+  inStock: boolean;
+  availableColors: string[];
+  reasoning: string;
+  aiConfigured: boolean;
+  model: string | null;
+}

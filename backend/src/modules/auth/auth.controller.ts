@@ -1,8 +1,8 @@
 import { Controller, Post, Body, Get, UseGuards, HttpCode, HttpStatus } from '@nestjs/common';
 import { ApiTags, ApiOperation, ApiResponse, ApiBearerAuth } from '@nestjs/swagger';
 import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto } from './dto/google-login.dto';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { CurrentUser } from '../../common/decorators/current-user.decorator';
 
@@ -11,18 +11,18 @@ import { CurrentUser } from '../../common/decorators/current-user.decorator';
 export class AuthController {
   constructor(private readonly authService: AuthService) {}
 
-  @Post('register')
-  @HttpCode(HttpStatus.CREATED)
-  @ApiOperation({ summary: 'Registrasi akun customer baru' })
-  @ApiResponse({ status: 201, description: 'Registrasi berhasil dan token JWT diberikan' })
-  @ApiResponse({ status: 409, description: 'Email sudah terdaftar' })
-  async register(@Body() dto: RegisterDto) {
-    return this.authService.register(dto);
+  @Post('google')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Login atau registrasi customer dengan Google' })
+  @ApiResponse({ status: 200, description: 'Login berhasil dan token JWT diberikan' })
+  @ApiResponse({ status: 401, description: 'Token Google tidak valid' })
+  async loginWithGoogle(@Body() dto: GoogleLoginDto) {
+    return this.authService.loginWithGoogle(dto.credential);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
-  @ApiOperation({ summary: 'Login akun customer atau admin' })
+  @ApiOperation({ summary: 'Login administrator' })
   @ApiResponse({ status: 200, description: 'Login berhasil dan token JWT diberikan' })
   @ApiResponse({ status: 401, description: 'Kredensial tidak valid' })
   async login(@Body() dto: LoginDto) {

@@ -49,23 +49,23 @@ export declare class PaymentsService {
                 };
                 items: {
                     id: string;
-                    variantId: string | null;
                     quantity: number;
-                    orderId: string;
+                    variantId: string | null;
                     productNameSnapshot: string;
                     variantSkuSnapshot: string;
                     sizeSnapshot: string;
                     colorSnapshot: string;
                     priceSnapshot: import("@prisma/client/runtime/library").Decimal;
                     subtotal: import("@prisma/client/runtime/library").Decimal;
+                    orderId: string;
                 }[];
             } & {
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                subtotal: import("@prisma/client/runtime/library").Decimal;
                 userId: string;
                 shippingZoneId: string;
-                subtotal: import("@prisma/client/runtime/library").Decimal;
                 notes: string | null;
                 trackingNumber: string | null;
                 orderNumber: string;

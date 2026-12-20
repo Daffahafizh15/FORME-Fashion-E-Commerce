@@ -17,7 +17,7 @@ export const AdminRoute: React.FC<{ children: React.ReactNode }> = ({ children }
 
   if (!isAuthenticated) {
     const redirectUrl = encodeURIComponent(location.pathname + location.search);
-    return <Navigate to={`/login?redirect=${redirectUrl}`} replace />;
+    return <Navigate to={`/admin/login?redirect=${redirectUrl}`} replace />;
   }
 
   if (!isAdmin) {

@@ -7,7 +7,7 @@ interface AuthContextType {
   token: string | null;
   isLoading: boolean;
   login: (email: string, password: string) => Promise<User>;
-  register: (fullName: string, email: string, password: string, phone?: string) => Promise<User>;
+  loginWithGoogle: (credential: string) => Promise<User>;
   logout: () => void;
   refreshProfile: () => Promise<void>;
   isAuthenticated: boolean;
@@ -60,16 +60,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   };
 
-  const register = async (fullName: string, email: string, password: string, phone?: string) => {
+  const loginWithGoogle = async (credential: string) => {
     setIsLoading(true);
     try {
-      const res = await authApi.register(fullName, email, password, phone);
-      const { accessToken, user: registeredUser } = res.data;
+      const res = await authApi.loginWithGoogle(credential);
+      const { accessToken, user: loggedUser } = res.data;
       localStorage.setItem('forme_token', accessToken);
-      localStorage.setItem('forme_user', JSON.stringify(registeredUser));
+      localStorage.setItem('forme_user', JSON.stringify(loggedUser));
       setToken(accessToken);
-      setUser(registeredUser);
-      return registeredUser;
+      setUser(loggedUser);
+      return loggedUser;
     } finally {
       setIsLoading(false);
     }
@@ -100,7 +100,7 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
         token,
         isLoading,
         login,
-        register,
+        loginWithGoogle,
         logout,
         refreshProfile,
         isAuthenticated: !!token && !!user,

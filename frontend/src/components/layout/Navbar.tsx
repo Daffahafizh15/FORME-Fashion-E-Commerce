@@ -35,7 +35,7 @@ export const Navbar: React.FC = () => {
     <header className="sticky top-0 z-40 bg-white/95 backdrop-blur-md border-b border-forme-border">
       {/* Top Brand Notification */}
       <div className="bg-forme-primary text-white text-[11px] font-medium tracking-widest text-center py-1.5 uppercase">
-        DEFINE YOUR OWN STYLE — FREE SHIPPING SE-JABODETABEK FOR ALL ORDERS
+        DEFINE YOUR OWN STYLE
       </div>
 
       <nav className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">

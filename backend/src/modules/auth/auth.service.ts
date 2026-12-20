@@ -1,68 +1,77 @@
 import {
   Injectable,
-  ConflictException,
   UnauthorizedException,
   NotFoundException,
+  ServiceUnavailableException,
 } from '@nestjs/common';
 import { JwtService } from '@nestjs/jwt';
+import { ConfigService } from '@nestjs/config';
 import { PrismaService } from '../../core/prisma/prisma.service';
-import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
 import { Role } from '@prisma/client';
 import * as bcrypt from 'bcryptjs';
+import { randomBytes } from 'crypto';
+import { OAuth2Client } from 'google-auth-library';
 
 @Injectable()
 export class AuthService {
+  private readonly googleClient = new OAuth2Client();
+
   constructor(
     private prisma: PrismaService,
     private jwtService: JwtService,
+    private configService: ConfigService,
   ) {}
 
-  async register(dto: RegisterDto) {
-    const existingUser = await this.prisma.user.findUnique({
-      where: { email: dto.email.toLowerCase().trim() },
-    });
-
-    if (existingUser) {
-      throw new ConflictException('Email sudah terdaftar. Silakan gunakan email lain atau login.');
+  async loginWithGoogle(credential: string) {
+    const clientId = this.configService.get<string>('GOOGLE_CLIENT_ID');
+    if (!clientId) {
+      throw new ServiceUnavailableException('Login Google belum dikonfigurasi di backend');
     }
 
-    const salt = await bcrypt.genSalt(10);
-    const passwordHash = await bcrypt.hash(dto.password, salt);
-
-    // Create user and initial cart in a transaction
-    const newUser = await this.prisma.$transaction(async (tx) => {
-      const user = await tx.user.create({
-        data: {
-          fullName: dto.fullName.trim(),
-          email: dto.email.toLowerCase().trim(),
-          passwordHash,
-          phone: dto.phone?.trim() || null,
-          role: Role.CUSTOMER,
-        },
+    let payload;
+    try {
+      const ticket = await this.googleClient.verifyIdToken({
+        idToken: credential,
+        audience: clientId,
       });
+      payload = ticket.getPayload();
+    } catch {
+      throw new UnauthorizedException('Token Google tidak valid atau kedaluwarsa');
+    }
 
-      await tx.cart.create({
-        data: {
-          userId: user.id,
-        },
-      });
+    const email = payload?.email?.toLowerCase().trim();
+    if (!email || !payload?.sub || payload.email_verified !== true) {
+      throw new UnauthorizedException('Akun Google harus memiliki email terverifikasi');
+    }
 
-      return user;
+    const user = await this.prisma.user.upsert({
+      where: { email },
+      update: {},
+      create: {
+        fullName: payload.name?.trim() || email,
+        email,
+        passwordHash: await bcrypt.hash(randomBytes(32).toString('hex'), 10),
+        role: Role.CUSTOMER,
+        cart: { create: {} },
+      },
     });
 
-    const token = this.generateToken(newUser.id, newUser.email, newUser.role);
+    if (user.role !== Role.CUSTOMER) {
+      throw new UnauthorizedException('Administrator harus masuk menggunakan email dan password admin');
+    }
 
+    const token = this.generateToken(user.id, user.email, user.role);
     return {
-      message: 'Registrasi berhasil. Selamat datang di FORME!',
+      message: 'Login Google berhasil',
       data: {
         accessToken: token,
         user: {
-          id: newUser.id,
-          fullName: newUser.fullName,
-          email: newUser.email,
-          phone: newUser.phone,
-          role: newUser.role,
+          id: user.id,
+          fullName: user.fullName,
+          email: user.email,
+          phone: user.phone,
+          role: user.role,
         },
       },
     };
@@ -73,7 +82,7 @@ export class AuthService {
       where: { email: dto.email.toLowerCase().trim() },
     });
 
-    if (!user) {
+    if (!user || user.role !== Role.ADMIN) {
       throw new UnauthorizedException('Email atau password tidak sesuai');
     }
 

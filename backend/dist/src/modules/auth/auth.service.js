@@ -12,51 +12,64 @@ Object.defineProperty(exports, "__esModule", { value: true });
 exports.AuthService = void 0;
 const common_1 = require("@nestjs/common");
 const jwt_1 = require("@nestjs/jwt");
+const config_1 = require("@nestjs/config");
 const prisma_service_1 = require("../../core/prisma/prisma.service");
 const client_1 = require("@prisma/client");
 const bcrypt = require("bcryptjs");
+const crypto_1 = require("crypto");
+const google_auth_library_1 = require("google-auth-library");
 let AuthService = class AuthService {
-    constructor(prisma, jwtService) {
+    constructor(prisma, jwtService, configService) {
         this.prisma = prisma;
         this.jwtService = jwtService;
+        this.configService = configService;
+        this.googleClient = new google_auth_library_1.OAuth2Client();
     }
-    async register(dto) {
-        const existingUser = await this.prisma.user.findUnique({
-            where: { email: dto.email.toLowerCase().trim() },
-        });
-        if (existingUser) {
-            throw new common_1.ConflictException('Email sudah terdaftar. Silakan gunakan email lain atau login.');
+    async loginWithGoogle(credential) {
+        const clientId = this.configService.get('GOOGLE_CLIENT_ID');
+        if (!clientId) {
+            throw new common_1.ServiceUnavailableException('Login Google belum dikonfigurasi di backend');
         }
-        const salt = await bcrypt.genSalt(10);
-        const passwordHash = await bcrypt.hash(dto.password, salt);
-        const newUser = await this.prisma.$transaction(async (tx) => {
-            const user = await tx.user.create({
-                data: {
-                    fullName: dto.fullName.trim(),
-                    email: dto.email.toLowerCase().trim(),
-                    passwordHash,
-                    phone: dto.phone?.trim() || null,
-                    role: client_1.Role.CUSTOMER,
-                },
+        let payload;
+        try {
+            const ticket = await this.googleClient.verifyIdToken({
+                idToken: credential,
+                audience: clientId,
             });
-            await tx.cart.create({
-                data: {
-                    userId: user.id,
-                },
-            });
-            return user;
+            payload = ticket.getPayload();
+        }
+        catch {
+            throw new common_1.UnauthorizedException('Token Google tidak valid atau kedaluwarsa');
+        }
+        const email = payload?.email?.toLowerCase().trim();
+        if (!email || !payload?.sub || payload.email_verified !== true) {
+            throw new common_1.UnauthorizedException('Akun Google harus memiliki email terverifikasi');
+        }
+        const user = await this.prisma.user.upsert({
+            where: { email },
+            update: {},
+            create: {
+                fullName: payload.name?.trim() || email,
+                email,
+                passwordHash: await bcrypt.hash((0, crypto_1.randomBytes)(32).toString('hex'), 10),
+                role: client_1.Role.CUSTOMER,
+                cart: { create: {} },
+            },
         });
-        const token = this.generateToken(newUser.id, newUser.email, newUser.role);
+        if (user.role !== client_1.Role.CUSTOMER) {
+            throw new common_1.UnauthorizedException('Administrator harus masuk menggunakan email dan password admin');
+        }
+        const token = this.generateToken(user.id, user.email, user.role);
         return {
-            message: 'Registrasi berhasil. Selamat datang di FORME!',
+            message: 'Login Google berhasil',
             data: {
                 accessToken: token,
                 user: {
-                    id: newUser.id,
-                    fullName: newUser.fullName,
-                    email: newUser.email,
-                    phone: newUser.phone,
-                    role: newUser.role,
+                    id: user.id,
+                    fullName: user.fullName,
+                    email: user.email,
+                    phone: user.phone,
+                    role: user.role,
                 },
             },
         };
@@ -65,7 +78,7 @@ let AuthService = class AuthService {
         const user = await this.prisma.user.findUnique({
             where: { email: dto.email.toLowerCase().trim() },
         });
-        if (!user) {
+        if (!user || user.role !== client_1.Role.ADMIN) {
             throw new common_1.UnauthorizedException('Email atau password tidak sesuai');
         }
         const isMatch = await bcrypt.compare(dto.password, user.passwordHash);
@@ -131,6 +144,7 @@ exports.AuthService = AuthService;
 exports.AuthService = AuthService = __decorate([
     (0, common_1.Injectable)(),
     __metadata("design:paramtypes", [prisma_service_1.PrismaService,
-        jwt_1.JwtService])
+        jwt_1.JwtService,
+        config_1.ConfigService])
 ], AuthService);
 //# sourceMappingURL=auth.service.js.map

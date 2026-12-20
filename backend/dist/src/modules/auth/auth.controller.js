@@ -16,16 +16,16 @@ exports.AuthController = void 0;
 const common_1 = require("@nestjs/common");
 const swagger_1 = require("@nestjs/swagger");
 const auth_service_1 = require("./auth.service");
-const register_dto_1 = require("./dto/register.dto");
 const login_dto_1 = require("./dto/login.dto");
+const google_login_dto_1 = require("./dto/google-login.dto");
 const jwt_auth_guard_1 = require("../../common/guards/jwt-auth.guard");
 const current_user_decorator_1 = require("../../common/decorators/current-user.decorator");
 let AuthController = class AuthController {
     constructor(authService) {
         this.authService = authService;
     }
-    async register(dto) {
-        return this.authService.register(dto);
+    async loginWithGoogle(dto) {
+        return this.authService.loginWithGoogle(dto.credential);
     }
     async login(dto) {
         return this.authService.login(dto);
@@ -36,20 +36,20 @@ let AuthController = class AuthController {
 };
 exports.AuthController = AuthController;
 __decorate([
-    (0, common_1.Post)('register'),
-    (0, common_1.HttpCode)(common_1.HttpStatus.CREATED),
-    (0, swagger_1.ApiOperation)({ summary: 'Registrasi akun customer baru' }),
-    (0, swagger_1.ApiResponse)({ status: 201, description: 'Registrasi berhasil dan token JWT diberikan' }),
-    (0, swagger_1.ApiResponse)({ status: 409, description: 'Email sudah terdaftar' }),
+    (0, common_1.Post)('google'),
+    (0, common_1.HttpCode)(common_1.HttpStatus.OK),
+    (0, swagger_1.ApiOperation)({ summary: 'Login atau registrasi customer dengan Google' }),
+    (0, swagger_1.ApiResponse)({ status: 200, description: 'Login berhasil dan token JWT diberikan' }),
+    (0, swagger_1.ApiResponse)({ status: 401, description: 'Token Google tidak valid' }),
     __param(0, (0, common_1.Body)()),
     __metadata("design:type", Function),
-    __metadata("design:paramtypes", [register_dto_1.RegisterDto]),
+    __metadata("design:paramtypes", [google_login_dto_1.GoogleLoginDto]),
     __metadata("design:returntype", Promise)
-], AuthController.prototype, "register", null);
+], AuthController.prototype, "loginWithGoogle", null);
 __decorate([
     (0, common_1.Post)('login'),
     (0, common_1.HttpCode)(common_1.HttpStatus.OK),
-    (0, swagger_1.ApiOperation)({ summary: 'Login akun customer atau admin' }),
+    (0, swagger_1.ApiOperation)({ summary: 'Login administrator' }),
     (0, swagger_1.ApiResponse)({ status: 200, description: 'Login berhasil dan token JWT diberikan' }),
     (0, swagger_1.ApiResponse)({ status: 401, description: 'Kredensial tidak valid' }),
     __param(0, (0, common_1.Body)()),

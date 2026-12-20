@@ -20,6 +20,7 @@ export declare class AddressesService {
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            isDefault: boolean;
             label: string;
             recipientName: string;
             phoneNumber: string;
@@ -27,7 +28,6 @@ export declare class AddressesService {
             city: string;
             province: string;
             postalCode: string;
-            isDefault: boolean;
             shippingZoneId: string;
         })[];
     }>;
@@ -48,6 +48,7 @@ export declare class AddressesService {
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            isDefault: boolean;
             label: string;
             recipientName: string;
             phoneNumber: string;
@@ -55,7 +56,6 @@ export declare class AddressesService {
             city: string;
             province: string;
             postalCode: string;
-            isDefault: boolean;
             shippingZoneId: string;
         };
     }>;
@@ -76,6 +76,7 @@ export declare class AddressesService {
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            isDefault: boolean;
             label: string;
             recipientName: string;
             phoneNumber: string;
@@ -83,7 +84,6 @@ export declare class AddressesService {
             city: string;
             province: string;
             postalCode: string;
-            isDefault: boolean;
             shippingZoneId: string;
         };
     }>;
@@ -104,6 +104,7 @@ export declare class AddressesService {
             createdAt: Date;
             updatedAt: Date;
             userId: string;
+            isDefault: boolean;
             label: string;
             recipientName: string;
             phoneNumber: string;
@@ -111,7 +112,6 @@ export declare class AddressesService {
             city: string;
             province: string;
             postalCode: string;
-            isDefault: boolean;
             shippingZoneId: string;
         };
     }>;

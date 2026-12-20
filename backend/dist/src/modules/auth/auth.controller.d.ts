@@ -1,10 +1,10 @@
 import { AuthService } from './auth.service';
-import { RegisterDto } from './dto/register.dto';
 import { LoginDto } from './dto/login.dto';
+import { GoogleLoginDto } from './dto/google-login.dto';
 export declare class AuthController {
     private readonly authService;
     constructor(authService: AuthService);
-    register(dto: RegisterDto): Promise<{
+    loginWithGoogle(dto: GoogleLoginDto): Promise<{
         message: string;
         data: {
             accessToken: string;
@@ -13,7 +13,7 @@ export declare class AuthController {
                 fullName: string;
                 email: string;
                 phone: string;
-                role: import(".prisma/client").$Enums.Role;
+                role: "CUSTOMER";
             };
         };
     }>;
@@ -26,7 +26,7 @@ export declare class AuthController {
                 fullName: string;
                 email: string;
                 phone: string;
-                role: import(".prisma/client").$Enums.Role;
+                role: "ADMIN";
             };
         };
     }>;
@@ -55,6 +55,7 @@ export declare class AuthController {
                 createdAt: Date;
                 updatedAt: Date;
                 userId: string;
+                isDefault: boolean;
                 label: string;
                 recipientName: string;
                 phoneNumber: string;
@@ -62,7 +63,6 @@ export declare class AuthController {
                 city: string;
                 province: string;
                 postalCode: string;
-                isDefault: boolean;
                 shippingZoneId: string;
             })[];
             cart: {
@@ -70,9 +70,9 @@ export declare class AuthController {
                     id: string;
                     createdAt: Date;
                     updatedAt: Date;
+                    quantity: number;
                     cartId: string;
                     variantId: string;
-                    quantity: number;
                 }[];
             } & {
                 id: string;

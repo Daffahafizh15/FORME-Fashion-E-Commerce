@@ -45,14 +45,13 @@ FORME adalah brand fashion milik sendiri (*single-brand*) dengan konsep desain *
 
 ---
 
-## 3. Akun Demo Bawaan
+## 3. Akses Akun
 
 | Role | Email | Password | Hak Akses |
 | :--- | :--- | :--- | :--- |
-| **Admin** | `admin@forme.com` | `AdminFORME2026!` | Akses penuh Admin Portal (`/admin`) |
-| **Customer** | `customer@forme.com` | `CustomerFORME2026!` | Akses Katalog, Detail Produk, Checkout, Keranjang |
+| **Administrator lokal** | `admin@forme.com` | `AdminFORME2026!` | Akses Admin Portal (`/admin`) melalui form administrator |
 
-*(Tersedia tombol satu-klik "Customer Demo" & "Admin Demo" pada halaman Login untuk pengujian cepat).*
+Customer mendaftar atau masuk menggunakan akun Google. Akun customer dan keranjang dibuat otomatis saat pertama kali login Google. Tidak ada tombol akses cepat demo pada halaman login.
 
 ---
 
@@ -61,6 +60,14 @@ FORME adalah brand fashion milik sendiri (*single-brand*) dengan konsep desain *
 ### Prasyarat
 1. **Laragon**: Buka aplikasi Laragon dan klik **Start All** (pastikan MySQL aktif di port `3306`).
 2. **Node.js**: Versi $\ge 18$.
+3. **Google OAuth**: Buat OAuth Client ID bertipe Web application di Google Cloud Console dan tambahkan `http://localhost:5173` sebagai Authorized JavaScript origin.
+
+Sebelum menjalankan aplikasi, pastikan file environment memiliki Client ID yang sama:
+```powershell
+if (-not (Test-Path backend\.env)) { Copy-Item backend\.env.example backend\.env }
+if (-not (Test-Path frontend\.env)) { Copy-Item frontend\.env.example frontend\.env }
+```
+Isi `GOOGLE_CLIENT_ID` di `backend\.env` dan `VITE_GOOGLE_CLIENT_ID` di `frontend\.env` dengan Client ID Google tersebut. Backend memverifikasi token Google; Client Secret tidak diperlukan.
 
 ### Langkah 1: Jalankan Backend API (NestJS)
 Buka terminal baru di folder proyek:
@@ -121,7 +128,7 @@ c:\FORME FASHION E-COMMERCE\
    - Perhatikan bahwa kartu produk menampilkan nama, harga, dan varian ukuran.
    - Klik tombol **"Login untuk Detail"** pada salah satu produk $\rightarrow$ Anda langsung dialihkan ke `/login?redirect=/products/:slug` dengan notifikasi banner proteksi.
 2. **Login & Pemesanan**:
-   - Klik tombol **"Customer Demo"** lalu klik **Masuk**.
+   - Klik tombol **Continue with Google** untuk mendaftar atau masuk sebagai customer.
    - Sistem langsung mengarahkan Anda kembali ke halaman detail produk yang sebelumnya ingin dilihat.
    - Pilih warna, ukuran, dan tentukan kuantitas $\rightarrow$ Klik **Tambah ke Keranjang**.
 3. **Checkout Transaksional**:

@@ -6,6 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { formatRupiah, getFullImageUrl } from '../../utils/formatters';
 import { LoadingSpinner } from '../../components/common/LoadingSpinner';
 import { Button } from '../../components/common/Button';
+import { SizeAdvisorModal } from '../../components/ai/SizeAdvisorModal';
 import {
   ShoppingBag,
   Check,
@@ -14,6 +15,7 @@ import {
   RotateCcw,
   AlertCircle,
   ArrowLeft,
+  Sparkles,
 } from 'lucide-react';
 
 export const ProductDetailPage: React.FC = () => {
@@ -32,6 +34,7 @@ export const ProductDetailPage: React.FC = () => {
   const [quantity, setQuantity] = useState<number>(1);
   const [addingToCart, setAddingToCart] = useState<boolean>(false);
   const [addedSuccess, setAddedSuccess] = useState<boolean>(false);
+  const [isSizeAdvisorOpen, setIsSizeAdvisorOpen] = useState<boolean>(false);
 
   useEffect(() => {
     const fetchDetail = async () => {
@@ -214,11 +217,18 @@ export const ProductDetailPage: React.FC = () => {
 
           {/* 2. SIZE SELECTOR */}
           <div className="space-y-3">
-            <div className="flex items-center justify-between text-xs">
+            <div className="flex items-center justify-between text-xs gap-2 flex-wrap">
               <span className="uppercase tracking-wider font-semibold text-forme-text-primary">
                 Pilih Ukuran: <span className="font-bold">{selectedSize}</span>
               </span>
-              <span className="text-neutral-500 text-[11px]">S • M • L • XL • XXL</span>
+              <button
+                type="button"
+                onClick={() => setIsSizeAdvisorOpen(true)}
+                className="inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-wider text-forme-primary hover:underline"
+              >
+                <Sparkles size={12} />
+                <span>Tanya AI Ukuran Pas</span>
+              </button>
             </div>
             <div className="flex flex-wrap gap-2.5">
               {['S', 'M', 'L', 'XL', 'XXL'].map((size) => {
@@ -352,6 +362,26 @@ export const ProductDetailPage: React.FC = () => {
           </div>
         </div>
       </div>
+      <SizeAdvisorModal
+        isOpen={isSizeAdvisorOpen}
+        onClose={() => setIsSizeAdvisorOpen(false)}
+        productName={product.name}
+        productSlug={product.slug}
+        onSelectSize={(size) => {
+          const hasForCurrentColor = product.variants.some(
+            (v) => v.color === selectedColor && v.size === size && v.stock > 0,
+          );
+          if (!hasForCurrentColor) {
+            const matchingVariant =
+              product.variants.find((v) => v.size === size && v.stock > 0) ||
+              product.variants.find((v) => v.size === size);
+            if (matchingVariant) {
+              setSelectedColor(matchingVariant.color);
+            }
+          }
+          setSelectedSize(size);
+        }}
+      />
     </div>
   );
 };

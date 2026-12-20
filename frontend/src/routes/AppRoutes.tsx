@@ -26,6 +26,7 @@ import { AdminProductsPage } from '../pages/admin/AdminProductsPage';
 import { AdminOrdersPage } from '../pages/admin/AdminOrdersPage';
 import { AdminPaymentsPage } from '../pages/admin/AdminPaymentsPage';
 import { AdminShippingPage } from '../pages/admin/AdminShippingPage';
+import { AdminLoginPage } from '../pages/admin/AdminLoginPage';
 
 export const AppRoutes: React.FC = () => {
   return (
@@ -81,6 +82,8 @@ export const AppRoutes: React.FC = () => {
         <Route path="/orders/:id" element={<OrderDetailPage />} />
         <Route path="/profile" element={<ProfilePage />} />
       </Route>
+
+      <Route path="/admin/login" element={<AdminLoginPage />} />
 
       {/* 3. ADMIN PORTAL ROUTES (Admin Layout) */}
       <Route

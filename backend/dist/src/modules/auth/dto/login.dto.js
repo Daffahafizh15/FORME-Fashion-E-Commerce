@@ -16,13 +16,13 @@ class LoginDto {
 }
 exports.LoginDto = LoginDto;
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'customer@forme.com', description: 'Alamat email terdaftar' }),
+    (0, swagger_1.ApiProperty)({ example: 'admin@example.com', description: 'Email administrator' }),
     (0, class_validator_1.IsEmail)({}, { message: 'Format email tidak valid' }),
     (0, class_validator_1.IsNotEmpty)({ message: 'Email wajib diisi' }),
     __metadata("design:type", String)
 ], LoginDto.prototype, "email", void 0);
 __decorate([
-    (0, swagger_1.ApiProperty)({ example: 'CustomerFORME2026!', description: 'Password akun' }),
+    (0, swagger_1.ApiProperty)({ example: 'AdminPassword123!', description: 'Password administrator' }),
     (0, class_validator_1.IsString)(),
     (0, class_validator_1.IsNotEmpty)({ message: 'Password wajib diisi' }),
     __metadata("design:type", String)

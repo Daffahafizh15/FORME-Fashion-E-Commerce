@@ -2,6 +2,7 @@ import React from 'react';
 import { Outlet, Link, useLocation } from 'react-router-dom';
 import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
+import { AiStylistWidget } from '../components/ai/AiStylistWidget';
 import { ShoppingBag, User, MapPin } from 'lucide-react';
 
 export const CustomerLayout: React.FC = () => {
@@ -47,6 +48,7 @@ export const CustomerLayout: React.FC = () => {
       </main>
 
       <Footer />
+      <AiStylistWidget />
     </div>
   );
 };

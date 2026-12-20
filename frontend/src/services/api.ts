@@ -11,6 +11,9 @@ import {
   Order,
   OrderStatus,
   PaymentMethod,
+  AiStylistChatResponse,
+  AiSizeRecommendationResponse,
+  FitPreference,
 } from '../types';
 
 const API_BASE_URL = 'http://localhost:5000/api';
@@ -40,7 +43,10 @@ api.interceptors.response.use(
   (error) => {
     if (error.response?.status === 401) {
       // Don't auto-redirect if already on login/register
-      const isAuthPage = window.location.pathname.startsWith('/login') || window.location.pathname.startsWith('/register');
+      const isAuthPage =
+        window.location.pathname.startsWith('/login') ||
+        window.location.pathname.startsWith('/register') ||
+        window.location.pathname === '/admin/login';
       if (!isAuthPage) {
         localStorage.removeItem('forme_token');
         localStorage.removeItem('forme_user');
@@ -58,12 +64,9 @@ export const authApi = {
     });
     return res.data;
   },
-  register: async (fullName: string, email: string, password: string, phone?: string) => {
-    const res = await api.post<ApiResponse<{ accessToken: string; user: User }>>('/auth/register', {
-      fullName,
-      email,
-      password,
-      phone,
+  loginWithGoogle: async (credential: string) => {
+    const res = await api.post<ApiResponse<{ accessToken: string; user: User }>>('/auth/google', {
+      credential,
     });
     return res.data;
   },
@@ -257,6 +260,27 @@ export const paymentsApi = {
 export const reportsApi = {
   getDashboardMetrics: async () => {
     const res = await api.get<ApiResponse<any>>('/admin/reports/dashboard');
+    return res.data;
+  },
+};
+
+export const aiApi = {
+  chat: async (data: {
+    message: string;
+    history?: { role: 'user' | 'model'; text: string }[];
+    currentProductSlug?: string;
+  }) => {
+    const res = await api.post<ApiResponse<AiStylistChatResponse>>('/ai/stylist/chat', data);
+    return res.data;
+  },
+  recommendSize: async (data: {
+    productSlug: string;
+    heightCm: number;
+    weightKg: number;
+    fitPreference?: FitPreference;
+    notes?: string;
+  }) => {
+    const res = await api.post<ApiResponse<AiSizeRecommendationResponse>>('/ai/size-advisor', data);
     return res.data;
   },
 };

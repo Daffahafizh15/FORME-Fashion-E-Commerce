@@ -8,18 +8,6 @@ export declare class OrdersService {
         message: string;
         data: {
             order: {
-                items: {
-                    id: string;
-                    variantId: string | null;
-                    quantity: number;
-                    orderId: string;
-                    productNameSnapshot: string;
-                    variantSkuSnapshot: string;
-                    sizeSnapshot: string;
-                    colorSnapshot: string;
-                    priceSnapshot: import("@prisma/client/runtime/library").Decimal;
-                    subtotal: import("@prisma/client/runtime/library").Decimal;
-                }[];
                 shippingZone: {
                     id: string;
                     createdAt: Date;
@@ -43,13 +31,25 @@ export declare class OrdersService {
                     verifiedBy: string | null;
                     rejectionReason: string | null;
                 };
+                items: {
+                    id: string;
+                    quantity: number;
+                    variantId: string | null;
+                    productNameSnapshot: string;
+                    variantSkuSnapshot: string;
+                    sizeSnapshot: string;
+                    colorSnapshot: string;
+                    priceSnapshot: import("@prisma/client/runtime/library").Decimal;
+                    subtotal: import("@prisma/client/runtime/library").Decimal;
+                    orderId: string;
+                }[];
             } & {
                 id: string;
                 createdAt: Date;
                 updatedAt: Date;
+                subtotal: import("@prisma/client/runtime/library").Decimal;
                 userId: string;
                 shippingZoneId: string;
-                subtotal: import("@prisma/client/runtime/library").Decimal;
                 notes: string | null;
                 trackingNumber: string | null;
                 orderNumber: string;
@@ -77,18 +77,6 @@ export declare class OrdersService {
     getMyOrders(userId: string): Promise<{
         message: string;
         data: ({
-            items: {
-                id: string;
-                variantId: string | null;
-                quantity: number;
-                orderId: string;
-                productNameSnapshot: string;
-                variantSkuSnapshot: string;
-                sizeSnapshot: string;
-                colorSnapshot: string;
-                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
-                subtotal: import("@prisma/client/runtime/library").Decimal;
-            }[];
             shippingZone: {
                 id: string;
                 createdAt: Date;
@@ -112,13 +100,25 @@ export declare class OrdersService {
                 verifiedBy: string | null;
                 rejectionReason: string | null;
             };
+            items: {
+                id: string;
+                quantity: number;
+                variantId: string | null;
+                productNameSnapshot: string;
+                variantSkuSnapshot: string;
+                sizeSnapshot: string;
+                colorSnapshot: string;
+                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
+                subtotal: import("@prisma/client/runtime/library").Decimal;
+                orderId: string;
+            }[];
         } & {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            subtotal: import("@prisma/client/runtime/library").Decimal;
             userId: string;
             shippingZoneId: string;
-            subtotal: import("@prisma/client/runtime/library").Decimal;
             notes: string | null;
             trackingNumber: string | null;
             orderNumber: string;
@@ -137,6 +137,29 @@ export declare class OrdersService {
                 fullName: string;
                 email: string;
                 phone: string;
+            };
+            shippingZone: {
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                name: string;
+                description: string | null;
+                rate: import("@prisma/client/runtime/library").Decimal;
+                isActive: boolean;
+            };
+            payment: {
+                id: string;
+                createdAt: Date;
+                updatedAt: Date;
+                orderId: string;
+                paymentMethod: import(".prisma/client").$Enums.PaymentMethod;
+                paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
+                amount: import("@prisma/client/runtime/library").Decimal;
+                proofImageUrl: string | null;
+                proofUploadedAt: Date | null;
+                verifiedAt: Date | null;
+                verifiedBy: string | null;
+                rejectionReason: string | null;
             };
             items: ({
                 variant: {
@@ -173,45 +196,22 @@ export declare class OrdersService {
                 };
             } & {
                 id: string;
-                variantId: string | null;
                 quantity: number;
-                orderId: string;
+                variantId: string | null;
                 productNameSnapshot: string;
                 variantSkuSnapshot: string;
                 sizeSnapshot: string;
                 colorSnapshot: string;
                 priceSnapshot: import("@prisma/client/runtime/library").Decimal;
                 subtotal: import("@prisma/client/runtime/library").Decimal;
-            })[];
-            shippingZone: {
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
-                name: string;
-                description: string | null;
-                rate: import("@prisma/client/runtime/library").Decimal;
-                isActive: boolean;
-            };
-            payment: {
-                id: string;
-                createdAt: Date;
-                updatedAt: Date;
                 orderId: string;
-                paymentMethod: import(".prisma/client").$Enums.PaymentMethod;
-                paymentStatus: import(".prisma/client").$Enums.PaymentStatus;
-                amount: import("@prisma/client/runtime/library").Decimal;
-                proofImageUrl: string | null;
-                proofUploadedAt: Date | null;
-                verifiedAt: Date | null;
-                verifiedBy: string | null;
-                rejectionReason: string | null;
-            };
+            })[];
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            subtotal: import("@prisma/client/runtime/library").Decimal;
             userId: string;
             shippingZoneId: string;
-            subtotal: import("@prisma/client/runtime/library").Decimal;
             notes: string | null;
             trackingNumber: string | null;
             orderNumber: string;
@@ -229,18 +229,6 @@ export declare class OrdersService {
                 fullName: string;
                 email: string;
             };
-            items: {
-                id: string;
-                variantId: string | null;
-                quantity: number;
-                orderId: string;
-                productNameSnapshot: string;
-                variantSkuSnapshot: string;
-                sizeSnapshot: string;
-                colorSnapshot: string;
-                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
-                subtotal: import("@prisma/client/runtime/library").Decimal;
-            }[];
             shippingZone: {
                 id: string;
                 createdAt: Date;
@@ -264,13 +252,25 @@ export declare class OrdersService {
                 verifiedBy: string | null;
                 rejectionReason: string | null;
             };
+            items: {
+                id: string;
+                quantity: number;
+                variantId: string | null;
+                productNameSnapshot: string;
+                variantSkuSnapshot: string;
+                sizeSnapshot: string;
+                colorSnapshot: string;
+                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
+                subtotal: import("@prisma/client/runtime/library").Decimal;
+                orderId: string;
+            }[];
         } & {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            subtotal: import("@prisma/client/runtime/library").Decimal;
             userId: string;
             shippingZoneId: string;
-            subtotal: import("@prisma/client/runtime/library").Decimal;
             notes: string | null;
             trackingNumber: string | null;
             orderNumber: string;
@@ -289,18 +289,6 @@ export declare class OrdersService {
     } | {
         message: string;
         data: {
-            items: {
-                id: string;
-                variantId: string | null;
-                quantity: number;
-                orderId: string;
-                productNameSnapshot: string;
-                variantSkuSnapshot: string;
-                sizeSnapshot: string;
-                colorSnapshot: string;
-                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
-                subtotal: import("@prisma/client/runtime/library").Decimal;
-            }[];
             payment: {
                 id: string;
                 createdAt: Date;
@@ -315,13 +303,25 @@ export declare class OrdersService {
                 verifiedBy: string | null;
                 rejectionReason: string | null;
             };
+            items: {
+                id: string;
+                quantity: number;
+                variantId: string | null;
+                productNameSnapshot: string;
+                variantSkuSnapshot: string;
+                sizeSnapshot: string;
+                colorSnapshot: string;
+                priceSnapshot: import("@prisma/client/runtime/library").Decimal;
+                subtotal: import("@prisma/client/runtime/library").Decimal;
+                orderId: string;
+            }[];
         } & {
             id: string;
             createdAt: Date;
             updatedAt: Date;
+            subtotal: import("@prisma/client/runtime/library").Decimal;
             userId: string;
             shippingZoneId: string;
-            subtotal: import("@prisma/client/runtime/library").Decimal;
             notes: string | null;
             trackingNumber: string | null;
             orderNumber: string;

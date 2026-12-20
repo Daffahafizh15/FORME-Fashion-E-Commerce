@@ -30,10 +30,9 @@ async function main() {
   }
 
   if (!catalogOnly) {
-    // 2. Seed Users (Admin & Customer)
+    // 2. Seed the administrator account
     const passwordSalt = 10;
     const adminPasswordHash = await bcrypt.hash('AdminFORME2026!', passwordSalt);
-    const customerPasswordHash = await bcrypt.hash('CustomerFORME2026!', passwordSalt);
 
     const adminUser = await prisma.user.create({
       data: {
@@ -45,23 +44,10 @@ async function main() {
       },
     });
 
-    const customerUser = await prisma.user.create({
-      data: {
-        fullName: 'Ahmad Pratama',
-        email: 'customer@forme.com',
-        passwordHash: customerPasswordHash,
-        phone: '081288880002',
-        role: Role.CUSTOMER,
-        cart: {
-          create: {},
-        },
-      },
-    });
-
-    console.log(`👤 Users seeded: Admin (${adminUser.email}), Customer (${customerUser.email})`);
+    console.log(`👤 Administrator seeded: ${adminUser.email}`);
 
     // 3. Seed Shipping Zones
-    const zoneJabodetabek = await prisma.shippingZone.create({
+    await prisma.shippingZone.create({
       data: {
         name: 'Zona 1 - Jabodetabek',
         description: 'Pengiriman area Jakarta, Bogor, Depok, Tangerang, Bekasi (1-2 hari kerja)',
@@ -70,7 +56,7 @@ async function main() {
       },
     });
 
-    const zoneJawaBali = await prisma.shippingZone.create({
+    await prisma.shippingZone.create({
       data: {
         name: 'Zona 2 - Jawa & Bali',
         description: 'Pengiriman area Pulau Jawa (luar Jabodetabek) dan Bali (2-3 hari kerja)',
@@ -79,7 +65,7 @@ async function main() {
       },
     });
 
-    const zoneLuarJawa = await prisma.shippingZone.create({
+    await prisma.shippingZone.create({
       data: {
         name: 'Zona 3 - Luar Jawa',
         description: 'Pengiriman seluruh wilayah Sumatera, Kalimantan, Sulawesi, Papua (3-5 hari kerja)',
@@ -89,22 +75,6 @@ async function main() {
     });
 
     console.log('🚚 3 Shipping Zones seeded (Jabodetabek, Jawa & Bali, Luar Jawa).');
-
-    // Seed default address for the demo customer
-    await prisma.address.create({
-      data: {
-        userId: customerUser.id,
-        label: 'Rumah',
-        recipientName: 'Ahmad Pratama',
-        phoneNumber: '081288880002',
-        fullAddress: 'Jl. Senopati Raya No. 45, Kebayoran Baru',
-        city: 'Jakarta Selatan',
-        province: 'DKI Jakarta',
-        postalCode: '12190',
-        shippingZoneId: zoneJabodetabek.id,
-        isDefault: true,
-      },
-    });
   }
 
   // 4. Seed Categories
@@ -486,10 +456,269 @@ async function main() {
     });
   }
 
+  const additionalProducts = [
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Boxy Heavy Cotton T-Shirt',
+      slug: 'boxy-heavy-cotton-t-shirt',
+      description: 'A relaxed boxy-fit tee made from substantial cotton jersey with a clean, structured drape.',
+      basePrice: 199000,
+      imageUrl: 'https://images.unsplash.com/photo-1521572163474-6864f9cf17ab?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-BOX-TEE',
+      color: 'Washed Black',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Vintage Wash Denim Jacket',
+      slug: 'vintage-wash-denim-jacket',
+      description: 'A mid-weight denim jacket with a vintage wash, metal buttons, and practical chest pockets.',
+      basePrice: 549000,
+      imageUrl: 'https://images.unsplash.com/photo-1516257984-b1b4d707412e?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-DEN-JKT',
+      color: 'Vintage Blue',
+      sizes: ['M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Utility Cargo Jogger',
+      slug: 'utility-cargo-jogger',
+      description: 'Tapered utility joggers with roomy cargo pockets and an adjustable waist for everyday movement.',
+      basePrice: 379000,
+      imageUrl: 'https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-UTL-JGR',
+      color: 'Olive',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Textured Utility Overshirt',
+      slug: 'textured-utility-overshirt',
+      description: 'A versatile textured overshirt with a relaxed profile, designed to layer over tees and knits.',
+      basePrice: 429000,
+      imageUrl: 'https://images.unsplash.com/photo-1551488831-00ddcb6c6bd3?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-UTL-OVR',
+      color: 'Stone',
+      sizes: ['S', 'M', 'L'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Minimal Graphic Print Tee',
+      slug: 'minimal-graphic-print-tee',
+      description: 'Soft cotton jersey with a restrained graphic print and an easy everyday fit.',
+      basePrice: 219000,
+      imageUrl: 'https://images.unsplash.com/photo-1562157873-818bc0726f68?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-GRP-TEE',
+      color: 'Off-White',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Classic Zip Bomber Jacket',
+      slug: 'classic-zip-bomber-jacket',
+      description: 'A clean zip-front bomber with ribbed trims and a lightweight lining for transitional weather.',
+      basePrice: 589000,
+      imageUrl: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-BMB-JKT',
+      color: 'Black',
+      sizes: ['M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryStreetwear.id,
+      name: 'Relaxed Fit Cargo Shorts',
+      slug: 'relaxed-fit-cargo-shorts',
+      description: 'Relaxed cotton cargo shorts with functional pockets and a comfortable mid-rise waist.',
+      basePrice: 279000,
+      imageUrl: 'https://images.unsplash.com/photo-1591195853828-11db59a44f6b?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'STW-CRG-SHT',
+      color: 'Charcoal',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Cotton Pique Polo Shirt',
+      slug: 'cotton-pique-polo-shirt',
+      description: 'A breathable cotton pique polo with a neat collar and a refined regular fit.',
+      basePrice: 229000,
+      imageUrl: 'https://images.unsplash.com/photo-1622445275463-afa2ab738c34?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-PIQ-POL',
+      color: 'Navy',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Linen Blend Drawstring Trousers',
+      slug: 'linen-blend-drawstring-trousers',
+      description: 'Lightweight linen-blend trousers with a drawstring waist and an easy tapered leg.',
+      basePrice: 349000,
+      imageUrl: 'https://images.unsplash.com/photo-1594633312681-425c7b97ccd1?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-LIN-TRS',
+      color: 'Natural',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Straight Fit Indigo Jeans',
+      slug: 'straight-fit-indigo-jeans',
+      description: 'Everyday straight-leg denim in a versatile indigo wash with a comfortable cotton feel.',
+      basePrice: 399000,
+      imageUrl: 'https://images.unsplash.com/photo-1542272604-787c3835535d?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-IND-JNS',
+      color: 'Indigo',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Relaxed Short Sleeve Shirt',
+      slug: 'relaxed-short-sleeve-shirt',
+      description: 'A versatile short sleeve shirt with a relaxed silhouette and a soft, breathable hand feel.',
+      basePrice: 269000,
+      imageUrl: 'https://images.unsplash.com/photo-1603252109303-2751441dd157?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-SS-SHR',
+      color: 'Light Blue',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Classic Crewneck Sweatshirt',
+      slug: 'classic-crewneck-sweatshirt',
+      description: 'A soft brushed-fleece crewneck finished with ribbed cuffs, hem, and a classic fit.',
+      basePrice: 329000,
+      imageUrl: 'https://images.unsplash.com/photo-1576566588028-4147f3842f27?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-CRW-SWT',
+      color: 'Heather Grey',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Everyday Cotton Chino Shorts',
+      slug: 'everyday-cotton-chino-shorts',
+      description: 'Clean, easy-wearing chino shorts cut from comfortable cotton twill for warm-weather days.',
+      basePrice: 259000,
+      imageUrl: 'https://images.unsplash.com/photo-1598033129183-c4f50c736f10?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-CHN-SHT',
+      color: 'Sand',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryCasual.id,
+      name: 'Fine Knit Button Cardigan',
+      slug: 'fine-knit-button-cardigan',
+      description: 'A lightweight fine-knit cardigan with a button front, made for effortless layering.',
+      basePrice: 419000,
+      imageUrl: 'https://images.unsplash.com/photo-1618354691373-d851c5c3a990?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'CSL-FKN-CDG',
+      color: 'Cream',
+      sizes: ['S', 'M', 'L'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Modern Double Breasted Blazer',
+      slug: 'modern-double-breasted-blazer',
+      description: 'A modern double-breasted blazer with a defined shoulder and a clean, tailored profile.',
+      basePrice: 749000,
+      imageUrl: 'https://images.unsplash.com/photo-1591047139829-d91aecb6caea?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-DBL-BLZ',
+      color: 'Midnight Navy',
+      sizes: ['M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Tailored Pleated Dress Trousers',
+      slug: 'tailored-pleated-dress-trousers',
+      description: 'Smart pleated trousers with a tailored taper, designed for polished formal dressing.',
+      basePrice: 429000,
+      imageUrl: 'https://images.unsplash.com/photo-1592878904946-b3cd8ae243d0?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-PLT-TRS',
+      color: 'Charcoal',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Tailored Formal Waistcoat',
+      slug: 'tailored-formal-waistcoat',
+      description: 'A refined five-button waistcoat with an adjustable back strap for a neat formal finish.',
+      basePrice: 389000,
+      imageUrl: 'https://images.unsplash.com/photo-1598032895397-b9472444bf93?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-WST-VST',
+      color: 'Black',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Textured Cotton Dress Shirt',
+      slug: 'textured-cotton-dress-shirt',
+      description: 'A crisp textured cotton shirt with a structured collar and versatile tailored fit.',
+      basePrice: 319000,
+      imageUrl: 'https://images.unsplash.com/photo-1586790170083-2f9ceadc732d?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-TEX-SHR',
+      color: 'White',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Slim Fit Formal Suit Jacket',
+      slug: 'slim-fit-formal-suit-jacket',
+      description: 'A versatile single-breasted suit jacket with notch lapels and a contemporary slim fit.',
+      basePrice: 679000,
+      imageUrl: 'https://images.unsplash.com/photo-1598808503746-f34c53b9323e?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-SLM-JKT',
+      color: 'Dark Grey',
+      sizes: ['M', 'L', 'XL'],
+    },
+    {
+      categoryId: categoryFormal.id,
+      name: 'Classic Oxford Formal Shirt',
+      slug: 'classic-oxford-formal-shirt',
+      description: 'A timeless Oxford shirt with a button-down collar, subtle texture, and a polished finish.',
+      basePrice: 289000,
+      imageUrl: 'https://images.unsplash.com/photo-1523398002811-999ca8dec234?q=80&w=1000&auto=format&fit=crop',
+      skuPrefix: 'FRM-OXF-SHR',
+      color: 'Pale Blue',
+      sizes: ['S', 'M', 'L', 'XL'],
+    },
+  ];
+
+  let addedAdditionalProducts = 0;
+  for (const product of additionalProducts) {
+    if (await prisma.product.findUnique({ where: { slug: product.slug } })) {
+      continue;
+    }
+
+    await prisma.product.create({
+      data: {
+        categoryId: product.categoryId,
+        name: product.name,
+        slug: product.slug,
+        description: product.description,
+        basePrice: product.basePrice,
+        isActive: true,
+        images: {
+          create: {
+            imageUrl: product.imageUrl,
+            isPrimary: true,
+            sortOrder: 1,
+          },
+        },
+        variants: {
+          create: product.sizes.map((size, index) => ({
+            sku: `${product.skuPrefix}-${size}`,
+            size,
+            color: product.color,
+            price: product.basePrice,
+            stock: 15 + index * 5,
+          })),
+        },
+      },
+    });
+    addedAdditionalProducts += 1;
+  }
+
+  console.log(`✨ Added ${addedAdditionalProducts} additional catalog products.`);
   console.log(
     catalogOnly
       ? '✨ Missing catalog products were added; existing products and unrelated data were preserved.'
-      : '✨ 9 Products across Streetwear, Casual, and Formal seeded with variants and gallery images.',
+      : '✨ 29 Products across Streetwear, Casual, and Formal seeded with variants and gallery images.',
   );
   console.log('🎉 Seeding successfully finished!');
 }
