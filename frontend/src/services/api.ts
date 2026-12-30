@@ -16,7 +16,8 @@ import {
   FitPreference,
 } from '../types';
 
-const API_BASE_URL = 'http://localhost:5000/api';
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+const API_BASE_URL = `${API_ORIGIN}/api`;
 
 export const api = axios.create({
   baseURL: API_BASE_URL,

@@ -13,6 +13,8 @@ const LOCAL_PRODUCT_IMAGE_IDS = new Set([
 ]);
 const DEFAULT_PRODUCT_IMAGE = '/images/products/photo-1521572267360-ee0c2909d518.jpg';
 
+const API_ORIGIN = (import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
+
 export function formatRupiah(amount: number | string): string {
   const numeric = typeof amount === 'string' ? parseFloat(amount) : amount;
   if (isNaN(numeric)) return 'Rp 0';
@@ -43,5 +45,6 @@ export function getFullImageUrl(path: string | null): string {
     }
     return path;
   }
-  return `http://localhost:5000${path}`;
+  const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+  return `${API_ORIGIN}${normalizedPath}`;
 }
